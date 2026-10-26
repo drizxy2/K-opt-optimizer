@@ -1,0 +1,77 @@
+K-OPT — INSTRUCOES PARA TESTE EM OUTRO COMPUTADOR
+
+O QUE VOCE RECEBEU
+- K-OPT e um pacote portatil de teste para Windows x64, nao um instalador.
+- O pacote inclui o aplicativo, o backend local, os arquivos da interface e
+  simbolos de diagnostico. O runtime .NET esta incluido.
+- O Microsoft Edge WebView2 Evergreen Runtime precisa estar instalado.
+- Esta compilacao nao tem assinatura digital. Execute somente se confiar em
+  quem enviou o pacote. Se nao tiver certeza, nao execute e confirme com quem
+  enviou antes de ignorar avisos do Windows ou do antivirus.
+
+COMO INICIAR
+1. Extraia o ZIP inteiro para uma pasta local. Nao execute o programa de dentro
+   do ZIP e nao separe KOpt.Desktop.exe da pasta backend e dos demais arquivos.
+2. Abra KOpt.Desktop.exe. Se o Windows bloquear a execucao, pare e fale com
+   quem enviou; nao altere as protecoes do Windows para continuar.
+3. Use o aplicativo normalmente para os testes combinados e anote o resultado
+   no arquivo MODELO-RELATORIO-TESTE.txt.
+4. Nao aplique ajustes, tweaks ou alteracoes do Windows durante o teste.
+   Observe as telas; nao execute acoes que possam modificar o sistema.
+5. Ao terminar, feche o aplicativo normalmente.
+
+TESTE OPCIONAL DO PLANO DE ENERGIA
+- Este teste altera uma configuracao do Windows e so deve ser feito se o
+  usuario aceitar. Confira antes o plano ativo com "powercfg /getactivescheme".
+- Se "Alto desempenho" ja estiver ativo, marque o ajuste correspondente no
+  K-OPT e aplique. O aplicativo deve informar que o Windows ja esta configurado
+  e que nenhuma alteracao foi feita pelo K-OPT; nao deve surgir erro nem backup
+  falso. Se outro plano estiver ativo, nao faca este teste sem autorizacao.
+- O K-OPT nao deve tentar ativar "Ultimate Performance" nem um plano que nao
+  exista no computador. Se a acao falhar, anote a mensagem e envie o log apenas
+  com consentimento.
+
+O QUE CONFERIR
+- Se o aplicativo abre e permanece responsivo.
+- Se CPU, memoria, GPU, VRAM e versao do Windows identificados correspondem
+  ao computador. Anote separadamente qualquer valor ausente ou divergente.
+- Na aba Modo Jogo, se o inventario de processos em execucao e seus PIDs
+  correspondem aos processos do Windows. A primeira amostra de CPU pode estar
+  indisponivel; aguarde alguns segundos para conferir a amostra seguinte.
+- Se a lista de jogos inicia vazia (ou preserva seus cadastros) e permite
+  selecionar um executavel do inventario sem iniciar automaticamente uma
+  sessao. Nao inicie sessoes durante este teste passivo.
+- Se a whitelist inicia vazia (ou preserva uma lista que voce ja tinha).
+  Adicionar um executavel a lista nao deve alterar ou restringir o processo.
+- Em Hardware & Diagnostico, confira se a telemetria nao apresenta valores
+  inventados. Sem sessao manual ativa, frametime deve ser
+  indicado como indisponivel por ausencia de sessao.
+- Se a telemetria indicar a fonte de frametime (RTSS, ETW/PresentMon ou
+  nenhuma) e nao exibir amostras como reais quando uma fonte nao estiver
+  disponivel. Este roteiro nao pede para iniciar uma captura de jogo.
+- Em Tweaks, se o estado observado do HAGS corresponde ao que aparece nas
+  Configuracoes do Windows. Se a configuracao tiver sido alterada enquanto o
+  K-OPT estava aberto, clique em "Atualizar estado do HAGS". A leitura do
+  Registro nao confirma por si so o estado efetivo do driver; reiniciar pode
+  ser necessario.
+- Em Ajustes extras, confirme que o aviso "Em desenvolvimento" aparece e que
+  nao ha controles ativos. Recursos opcionais podem exigir driver de terceiros
+  e administrador; o K-OPT nao instala esses drivers.
+- Se o link/botao de Protecao do Sistema abre a configuracao correspondente.
+- Se aparecem erros, travamentos, informacoes incorretas ou comportamento
+  inesperado.
+
+RELATORIO E PRIVACIDADE
+- Registre resultados e erros no MODELO-RELATORIO-TESTE.txt.
+- Capturas de tela sao opcionais. Revise-as para ocultar nome de usuario,
+  caminhos pessoais, nomes de processos ou outras informacoes privadas.
+- O aplicativo mantem eventos tecnicos da execucao em memoria e so cria um log
+  local em %LOCALAPPDATA%\KOpt\logs se ocorrer um erro. O arquivo nao inclui
+  mensagens de excecao, dados de requisicoes, caminhos do Windows, nomes/PIDs
+  de processos nem tokens. O log fica no computador e nao e enviado
+  automaticamente; revise-o antes de compartilhar e envie somente em privado
+  com o consentimento de quem usa o computador.
+- Nao publique o relatorio, capturas de tela ou logs publicamente.
+
+Ao finalizar, envie o relatorio preenchido a quem forneceu o pacote. Envie logs
+somente se essa pessoa pedir e o usuario do computador autorizar.

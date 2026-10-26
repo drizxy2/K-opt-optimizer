@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Interface K-OPT para otimização de desempenho.">
+    <title>K-OPT — Otimização transparente</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="js/i18n.js" defer></script>
+    <script src="js/api-client.js" defer></script>
+    <script src="js/app-data.js" defer></script>
+    <script src="js/app-state.js" defer></script>
+    <script src="js/preferences.js" defer></script>
+    <script src="js/eula-consent.js" defer></script>
+    <script src="js/tweaks.js" defer></script>
+    <script src="js/game-mode.js" defer></script>
+    <script src="js/diagnostics.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body data-eula-state="pending">
+    <div class="app-shell">
+      <div class="language-toolbar">
+        <label class="sr-only" for="appLanguage">Idioma</label>
+        <select id="appLanguage" class="language-select" data-language-select aria-label="Idioma"></select>
+      </div>
+      <main>
+        <nav class="tabs" role="tablist" aria-label="Seções do K-OPT">
+          <button class="tab-btn" id="tab-restore" type="button" role="tab" aria-selected="false" aria-controls="panel-restore" data-tab="restore" tabindex="-1">Ponto de Restauração</button>
+          <button class="tab-btn active" id="tab-performance" type="button" role="tab" aria-selected="true" aria-controls="panel-performance" data-tab="performance">Performance</button>
+          <button class="tab-btn" id="tab-tweaks" type="button" role="tab" aria-selected="false" aria-controls="panel-tweaks" data-tab="tweaks" tabindex="-1">Tweaks</button>
+          <button class="tab-btn" id="tab-hardware" type="button" role="tab" aria-selected="false" aria-controls="panel-hardware" data-tab="hardware" tabindex="-1">Hardware &amp; Diagnóstico</button>
+          <button class="tab-btn" id="tab-game" type="button" role="tab" aria-selected="false" aria-controls="panel-game" data-tab="game" tabindex="-1">Modo Jogo</button>
+          <button class="tab-btn" id="tab-extra-adjustments" type="button" role="tab" aria-selected="false" aria-controls="panel-extra-adjustments" data-tab="extra-adjustments" tabindex="-1">Ajustes extras</button>
+        </nav>
+
+        <section class="tab-panel active-panel" id="panel-performance" role="tabpanel" aria-labelledby="tab-performance" data-panel="performance" tabindex="0">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">PAINEL DE DESEMPENHO</p>
+              <h2>Performance</h2>
+            </div>
+          </div>
+          <div class="performance-summary">
+            <article class="card summary-card">
+              <div class="card-heading"><div><p class="eyebrow">Alterações Leves</p><h3>Preferências reversíveis</h3></div><span class="risk-pill risk-safe">BAIXO RISCO</span></div>
+              <p id="safeTweaksSummary" class="summary-value">0 de 2 ativos</p>
+              <button class="button button-secondary" type="button" data-open-tab="tweaks">Abrir Tweaks</button>
+            </article>
+            <article class="card summary-card">
+              <div class="card-heading"><div><p class="eyebrow">Requer Reinicialização</p><h3>Agendamento de GPU</h3></div><span class="risk-pill risk-medium">RISCO MÉDIO</span></div>
+              <p id="rebootTweaksSummary" class="summary-value">0 de 1 ativos</p>
+              <button class="button button-secondary" type="button" data-open-tab="tweaks">Ver ou alterar HAGS</button>
+            </article>
+            <article class="card summary-card">
+              <div class="card-heading"><div><p class="eyebrow">Ajustes Avançados</p><h3>Alterações de maior risco</h3></div><span class="risk-pill risk-advanced">AVANÇADO</span></div>
+              <p id="advancedTweaksSummary" class="summary-value">0 de 2 ativos</p>
+              <button class="button button-secondary" type="button" data-open-tab="tweaks">Revisar ajustes</button>
+            </article>
+            <article class="card summary-card summary-card-wide">
+              <div class="card-heading"><div><p class="eyebrow">Próximos Passos</p><h3>Diagnóstico do seu cenário</h3></div></div>
+              <button class="button button-secondary" type="button" data-open-tab="hardware">Abrir Hardware &amp; Diagnóstico</button>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-tweaks" role="tabpanel" aria-labelledby="tab-tweaks" data-panel="tweaks" tabindex="0" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">AJUSTES DO SISTEMA</p>
+              <h2>Tweaks</h2>
+              <p>Cada opção altera só o ajuste indicado. O estado original é salvo antes da mudança; opções indisponíveis ficam bloqueadas.</p>
+            </div>
+            <button class="button button-primary" id="applyTweaks" type="button" disabled>Aplicar ajustes</button>
+          </div>
+
+          <div class="tweak-notices">
+            <div id="tweakNotice" class="notice notice-info restore-reminder" role="note">
+              <span class="notice-icon" aria-hidden="true">!</span>
+              <p><strong>O K-OPT salva o estado atual para poder restaurar depois.</strong> <span id="originalSettingsBackupStatus">O backup será verificado quando a integração estiver conectada.</span> <span>Mudanças feitas antes disso não são recuperáveis, e mudanças manuais posteriores serão sobrescritas. Não substitui um ponto de restauração do Windows.</span></p>
+              <button class="button button-secondary" type="button" data-open-tab="restore">Ver instruções</button>
+              <button class="notice-dismiss" id="dismissTweakNotice" type="button" aria-label="Dispensar aviso">×</button>
+            </div>
+          </div>
+
+          <div class="tweak-groups">
+            <section class="card">
+              <div class="card-heading">
+                <div><p class="eyebrow">ALTERAÇÕES LEVES</p><h3>Preferências reversíveis</h3></div>
+              </div>
+              <div class="tweak-list">
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4>Solicitar temporizador de 1 ms</h4><p data-more="O Windows pode limitar a solicitação por processo. Pode aumentar o consumo de energia e não há ganho de desempenho garantido. Só funciona com o serviço do K-OPT instalado.">Mantém a solicitação ativa até você desativar. O Windows pode limitar o efeito; 1 ms não é garantido.</p><span class="tweak-state" id="timerResolutionState">Verificando o serviço do Windows</span></div>
+                  <label class="switch"><span class="sr-only">Solicitar temporizador de 1 ms no Windows</span><input id="timerResolutionToggle" type="checkbox" disabled><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4>Modo de Jogo do Windows</h4><p data-more="O estado abaixo mostra a configuração do Windows, mas não confirma se algum jogo está usando o recurso agora.">Deixa o Windows ativar o Modo de Jogo automaticamente. O estado mostra a configuração, não se um jogo está usando.</p><span class="tweak-state" data-state-for="windows-game-mode">Estado não consultado</span><small class="field-hint" data-observed-state-for="windows-game-mode">Estado do Windows não consultado</small></div>
+                  <label class="switch"><span class="sr-only">Ativar Modo de Jogo do Windows</span><input class="tweak-checkbox" data-tweak-id="windows-game-mode" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4>Plano de energia: melhor desempenho</h4><p>Pode reduzir economia de energia e elevar consumo, temperatura e ruído.</p><span class="tweak-state" data-state-for="high-performance-power-plan">Estado não consultado</span><small class="field-hint" data-observed-state-for="high-performance-power-plan">Estado do Windows não consultado</small></div>
+                  <label class="switch"><span class="sr-only">Ativar plano de energia de melhor desempenho</span><input class="tweak-checkbox" data-tweak-id="high-performance-power-plan" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-heading">
+                <div><p class="eyebrow">REQUER REINICIALIZAÇÃO</p><h3>Agendamento de GPU</h3></div>
+              </div>
+              <div class="tweak-list">
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4>Agendamento de GPU por hardware (HAGS)</h4><p data-more="O valor salvo não confirma que o driver aplicou o recurso.">Requer confirmação e reinicialização. O valor configurado não garante que o driver aplicou o recurso.</p><span class="tweak-state" data-state-for="hags">Estado não consultado</span><small class="field-hint" data-observed-state-for="hags">Estado do Windows não consultado</small></div>
+                  <label class="switch"><span class="sr-only">Ativar ou desativar HAGS</span><input class="tweak-checkbox" data-tweak-id="hags" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+              </div>
+              <button class="button button-secondary" id="refreshHagsState" type="button">Atualizar estados do Windows</button>
+            </section>
+
+            <section class="card advanced-tweaks-card">
+              <div class="card-heading">
+                <div><p class="eyebrow">PREFERÊNCIAS AVANÇADAS</p><h3>Ajustes avançados</h3><p>A maioria dos ajustes exige Administrador e reinicialização.</p></div>
+              </div>
+              <div class="tweak-list">
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4>Pausar telemetria do Windows (DiagTrack)</h4><p data-more="A alteração permanece até você desativá-la. Ao desativar, o K-OPT restaura a configuração de inicialização e o estado de execução originais.">Desativa o serviço DiagTrack até você reativar.</p><span class="tweak-state" data-state-for="telemetry-service-pause">Estado não consultado</span><small class="field-hint" data-observed-state-for="telemetry-service-pause">Estado do Windows não consultado</small></div>
+                  <label class="switch"><span class="sr-only">Pausar apenas o serviço DiagTrack</span><input class="tweak-checkbox" data-tweak-id="telemetry-service-pause" data-risk="advanced" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4>Escalonamento de CPU do Windows</h4><p data-more="Altera Win32PrioritySeparation para todos os aplicativos. O K-OPT salva o valor original para restauração.">Muda a prioridade de CPU entre apps. Sem ganho garantido de FPS.</p><label class="field-label" for="win32PrioritySeparationValue">Valor a aplicar</label><select id="win32PrioritySeparationValue" class="text-field" disabled><option value="38">0x26 (38)</option><option value="42">0x2A (42)</option></select><span class="tweak-state" data-state-for="win32-priority-separation">Estado não consultado</span><small class="field-hint" data-observed-state-for="win32-priority-separation">Estado do Windows não consultado</small></div>
+                  <label class="switch"><span class="sr-only">Aplicar valor selecionado de escalonamento de CPU</span><input class="tweak-checkbox" data-tweak-id="win32-priority-separation" data-risk="advanced" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4 id="networkThrottlingIndexTitle">Limite de rede do perfil multimídia</h4><p data-more="Define NetworkThrottlingIndex como 0xFFFFFFFF no perfil multimídia global do Windows. Pode alterar o comportamento de tarefas multimídia e da rede; não há ganho de latência garantido.">Remove o limite de rede das tarefas multimídia.</p><span class="tweak-state" data-state-for="network-throttling-index">Estado não consultado</span><small class="field-hint" data-observed-state-for="network-throttling-index">Estado do Windows não consultado</small></div>
+                  <label class="switch"><input class="tweak-checkbox" data-tweak-id="network-throttling-index" data-risk="experimental" type="checkbox" aria-labelledby="networkThrottlingIndexTitle"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4 id="systemResponsivenessTitle">Resposta do perfil multimídia</h4><p data-more="Define SystemResponsiveness no perfil multimídia global. No Windows, valores abaixo de 10 são tratados como 20; a opção 0 não significa reserva zero.">Ajusta a CPU reservada para multimídia. Valores abaixo de 10 viram 20.</p><label class="field-label" for="systemResponsivenessValue">Valor a aplicar</label><select id="systemResponsivenessValue" class="text-field" data-value-for="system-responsiveness" disabled><option value="0">0</option><option value="10">10</option><option value="20" selected>20</option></select><span class="tweak-state" data-state-for="system-responsiveness">Estado não consultado</span><small class="field-hint" data-observed-state-for="system-responsiveness">Estado do Windows não consultado</small></div>
+                  <label class="switch"><input class="tweak-checkbox" data-tweak-id="system-responsiveness" data-risk="experimental" type="checkbox" aria-labelledby="systemResponsivenessTitle"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4 id="mmcssGamesGpuPriorityTitle">GPU Priority da tarefa Games</h4><p data-more="Define GPU Priority como 8 na tarefa MMCSS Games. A documentação do Windows informa que esse campo não é usado pelo MMCSS; portanto, não há garantia de prioridade gráfica efetiva.">Define GPU Priority 8. O Windows diz que esse campo não é usado.</p><span class="tweak-state" data-state-for="mmcss-games-gpu-priority">Estado não consultado</span><small class="field-hint" data-observed-state-for="mmcss-games-gpu-priority">Estado do Windows não consultado</small></div>
+                  <label class="switch"><input class="tweak-checkbox" data-tweak-id="mmcss-games-gpu-priority" data-risk="experimental" type="checkbox" aria-labelledby="mmcssGamesGpuPriorityTitle"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4 id="mmcssGamesPriorityTitle">Priority da tarefa Games</h4><p data-more="Define Priority como 6 na tarefa MMCSS Games. Altera uma configuração global do Windows e pode afetar outros aplicativos.">Define Priority 6. Afeta outros apps; sem ganho comprovado.</p><span class="tweak-state" data-state-for="mmcss-games-priority">Estado não consultado</span><small class="field-hint" data-observed-state-for="mmcss-games-priority">Estado do Windows não consultado</small></div>
+                  <label class="switch"><input class="tweak-checkbox" data-tweak-id="mmcss-games-priority" data-risk="experimental" type="checkbox" aria-labelledby="mmcssGamesPriorityTitle"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4 id="disablePagingExecutiveTitle">Manter partes do kernel na memória</h4><p data-more="Define DisablePagingExecutive como 1. O resultado depende da carga e da memória disponível.">Mantém partes do kernel na RAM. Aumenta o uso de memória.</p><span class="tweak-state" data-state-for="disable-paging-executive">Estado não consultado</span><small class="field-hint" data-observed-state-for="disable-paging-executive">Estado do Windows não consultado</small></div>
+                  <label class="switch"><input class="tweak-checkbox" data-tweak-id="disable-paging-executive" data-risk="experimental" type="checkbox" aria-labelledby="disablePagingExecutiveTitle"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4 id="powerThrottlingOffTitle">Desativar economia de energia de processos</h4><p data-more="Define PowerThrottlingOff como 1 para o sistema. Não garante melhora em jogos.">Desativa o power throttling. Aumenta o consumo.</p><span class="tweak-state" data-state-for="power-throttling-off">Estado não consultado</span><small class="field-hint" data-observed-state-for="power-throttling-off">Estado do Windows não consultado</small></div>
+                  <label class="switch"><input class="tweak-checkbox" data-tweak-id="power-throttling-off" data-risk="experimental" type="checkbox" aria-labelledby="powerThrottlingOffTitle"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4 id="ntfsLastAccessTitle">Atualização de último acesso do NTFS</h4><p data-more="Altera uma configuração global do Windows e pode afetar outros aplicativos.">Para de registrar o último acesso a arquivos. Sem ganho comprovado em jogos.</p><span class="tweak-state" data-state-for="ntfs-disable-last-access-update">Estado não consultado</span><small class="field-hint" data-observed-state-for="ntfs-disable-last-access-update">Estado do Windows não consultado</small></div>
+                  <label class="switch"><input class="tweak-checkbox" data-tweak-id="ntfs-disable-last-access-update" data-risk="experimental" type="checkbox" aria-labelledby="ntfsLastAccessTitle"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4 id="ntfs83NamesTitle">Criação de nomes curtos NTFS (8.3)</h4><p data-more="Define NtfsDisable8dot3NameCreation como 1. Não converte nomes 8.3 que já existem.">Para de criar nomes 8.3. Pode afetar programas antigos.</p><span class="tweak-state" data-state-for="ntfs-disable-8dot3-name-creation">Estado não consultado</span><small class="field-hint" data-observed-state-for="ntfs-disable-8dot3-name-creation">Estado do Windows não consultado</small></div>
+                  <label class="switch"><input class="tweak-checkbox" data-tweak-id="ntfs-disable-8dot3-name-creation" data-risk="experimental" type="checkbox" aria-labelledby="ntfs83NamesTitle"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4 id="mouseQueueTitle">Fila de dados de entrada do mouse</h4><p data-more="Define MouseDataQueueSize como 200. O efeito depende do dispositivo e do driver. Essa alteração global pode aumentar os recursos reservados.">Aumenta a fila de dados do mouse para 200. Depende do driver.</p><span class="tweak-state" data-state-for="mouse-data-queue-size">Estado não consultado</span><small class="field-hint" data-observed-state-for="mouse-data-queue-size">Estado do Windows não consultado</small></div>
+                  <label class="switch"><input class="tweak-checkbox" data-tweak-id="mouse-data-queue-size" data-risk="experimental" type="checkbox" aria-labelledby="mouseQueueTitle"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4 id="coreParkingVisibilityTitle">Exibir opção de Core Parking</h4><p data-more="Define Attributes como 0 para exibir uma opção avançada de energia. Isso não desativa o estacionamento de núcleos.">Mostra a opção nas configurações de energia. Não desativa o recurso.</p><span class="tweak-state" data-state-for="core-parking-visibility">Estado não consultado</span><small class="field-hint" data-observed-state-for="core-parking-visibility">Estado do Windows não consultado</small></div>
+                  <label class="switch"><input class="tweak-checkbox" data-tweak-id="core-parking-visibility" data-risk="experimental" type="checkbox" aria-labelledby="coreParkingVisibilityTitle"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4 id="deliveryOptimizationModeTitle">Modo de download da Otimização de Entrega</h4><p data-more="Altera uma configuração global do Windows e pode afetar outros aplicativos. Não há ganho comprovado em jogos.">Altera o modo de download do Windows. Sem ganho comprovado em jogos.</p><span class="tweak-state" data-state-for="delivery-optimization-download-mode">Estado não consultado</span><small class="field-hint" data-observed-state-for="delivery-optimization-download-mode">Estado do Windows não consultado</small></div>
+                  <label class="switch"><input class="tweak-checkbox" data-tweak-id="delivery-optimization-download-mode" data-risk="experimental" type="checkbox" aria-labelledby="deliveryOptimizationModeTitle"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+              </div>
+            </section>
+
+            <section class="card experimental-tweaks" aria-labelledby="experimentalTweaksTitle">
+              <div class="card-heading">
+                <div><p class="eyebrow">SEM GANHO COMPROVADO</p><h3 id="experimentalTweaksTitle">Ajustes experimentais em avaliação</h3></div>
+                <span class="risk-pill risk-experimental">EXPERIMENTAL</span>
+              </div>
+              <div class="game-executable-tweaks">
+                <p class="field-hint">Use o caminho do arquivo .exe cadastrado. O caminho é salvo localmente no backend e não é enviado a serviços externos.</p>
+                <button id="addGameExecutable" class="button button-secondary" type="button">Adicionar jogo</button>
+                <small id="gameExecutablePathError" class="field-error" role="alert" aria-live="polite" hidden></small>
+                <div id="gameExecutableList" class="game-executable-list" aria-live="polite"></div>
+              </div>
+              <div class="tweak-list">
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4>Desativar gravação e captura de jogos</h4><p>Altera duas configurações do Game DVR no perfil atual do Windows. Pode afetar gravações, capturas de tela e recursos relacionados; o K-OPT guarda e verifica os valores anteriores para restauração.</p><span class="tweak-state" data-state-for="game-bar-dvr-disable">Estado não consultado</span><small class="field-hint" data-observed-state-for="game-bar-dvr-disable">Estado do Windows não consultado</small></div>
+                  <label class="switch"><span class="sr-only">Desativar gravação e captura de jogos</span><input class="tweak-checkbox" data-tweak-id="game-bar-dvr-disable" data-risk="experimental" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4>Limitar aplicativos em segundo plano</h4><p>Altera a opção global do perfil atual que controla a execução de aplicativos em segundo plano. Isso pode afetar notificações e atualizações desses aplicativos; o K-OPT guarda e verifica o valor anterior para restauração.</p><span class="tweak-state" data-state-for="disable-background-apps-hkcu">Estado não consultado</span><small class="field-hint" data-observed-state-for="disable-background-apps-hkcu">Estado do Windows não consultado</small></div>
+                  <label class="switch"><span class="sr-only">Limitar aplicativos em segundo plano</span><input class="tweak-checkbox" data-tweak-id="disable-background-apps-hkcu" data-risk="experimental" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+                <article class="tweak-item">
+                  <div class="tweak-copy"><h4>Perfil de melhor desempenho visual</h4><p>Seleciona o perfil de efeitos visuais do Windows para melhor desempenho no perfil atual do usuário. Pode reduzir animações e efeitos da área de trabalho; não há ganho comprovado em jogos. O K-OPT salva e verifica o valor anterior para restauração.</p><span class="tweak-state" data-state-for="visual-effects-performance">Estado não consultado</span><small class="field-hint" data-observed-state-for="visual-effects-performance">Estado do Windows não consultado</small></div>
+                  <label class="switch"><span class="sr-only">Selecionar perfil de melhor desempenho visual</span><input class="tweak-checkbox" data-tweak-id="visual-effects-performance" data-risk="experimental" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label>
+                </article>
+              </div>
+              <details class="experimental-details">
+                <summary>Outros ajustes aguardando mecanismo verificável</summary>
+                <p>high-performance-gpu e disable-fullscreen-optimizations estão disponíveis somente por aplicativo, após cadastrar e verificar o caminho completo do executável. O perfil visual pode ser controlado separadamente acima. Os demais valores enviados para advanced-registry-tuning continuam em avaliação individual; nenhum pacote de Registro é aplicado em conjunto.</p>
+              </details>
+              <details class="experimental-details">
+                <summary>Ajustes já controlados no Modo Jogo</summary>
+                <p>process-priority-high e cpu-affinity-pcores usam o controle existente de prioridade e afinidade na sessão do Modo Jogo, sem uma segunda operação concorrente. O perfil de afinidade não comprova detecção específica de P-cores.</p>
+              </details>
+              <details class="experimental-details">
+                <summary>Controles experimentais ainda bloqueados</summary>
+                <p>working-set-trim-background não pode ser revertido com exatidão. disable-memory-compression, network-throttling-disable, system-responsiveness-gaming, tcp-nodelay, mmcss-priority-boost, directstorage-bypass-io, hibernate-file-disable e paged-pool-quota-boost seguem bloqueados por falta de mecanismo e restauração verificados; background-process-suspend exige seleção explícita e proteção de processos críticos e da whitelist. Nenhum é executado.</p>
+              </details>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-hardware" role="tabpanel" aria-labelledby="tab-hardware" data-panel="hardware" tabindex="0" hidden>
+          <div class="section-heading">
+            <div><p class="eyebrow">LEITURA E ANÁLISE</p><h2>Hardware &amp; Diagnóstico</h2><p>Telemetria e análise de desempenho.</p></div>
+          </div>
+          <div class="notice notice-info" role="note"><p>Somente leitura. Nenhuma configuração do Windows é alterada nesta aba.</p></div>
+
+          <section class="card hardware-card" aria-labelledby="hardwareTitle">
+            <div class="card-heading"><div><p id="hardwareDataSource" class="eyebrow">AGUARDANDO BACKEND</p><h3 id="hardwareTitle">Hardware deste computador</h3></div></div>
+            <div class="hardware-grid">
+              <article class="metric-card"><span>Processador</span><strong id="detectedCpuModel">Aguardando leitura</strong><small id="detectedCpuDetails">—</small></article>
+              <article class="metric-card"><span>Cache L3</span><strong id="detectedL3Cache">—</strong><small>Cache compartilhado · leitura Ring 3</small></article>
+              <article class="metric-card"><span>Memória RAM</span><strong id="detectedMemoryTotal">—</strong><small id="detectedMemoryType">Tipo não identificado</small></article>
+              <article class="metric-card"><span>GPU</span><strong id="detectedGpuModel">—</strong><small id="detectedGpuMemory">VRAM não identificada</small><small id="detectedGpuSessionStatus">A GPU usada pelo jogo não foi identificada.</small></article>
+            </div>
+            <details class="tweak-more hardware-details">
+              <summary>Ver detalhes</summary>
+              <dl id="hardwareDetailsList"></dl>
+            </details>
+          </section>
+
+          <section class="card upgrade-assessment-card" aria-labelledby="upgradeAssessmentTitle">
+            <div class="card-heading upgrade-assessment-heading">
+              <div><p class="eyebrow">ETAPA 11 · BASEADA EM EVIDÊNCIAS</p><h3 id="upgradeAssessmentTitle">Recomendações de upgrade</h3></div>
+              <button class="button button-secondary" id="refreshUpgradeAssessment" type="button">Atualizar avaliação</button>
+            </div>
+            <p id="upgradeAssessmentStatus" class="state-pill">AGUARDANDO AVALIAÇÃO</p>
+            <p id="upgradeAssessmentSummary" class="card-copy" role="status" aria-live="polite">A avaliação consulta apenas hardware e telemetria reais do backend. Cenários demonstrativos não entram no cálculo.</p>
+            <div class="upgrade-assessment-grid">
+            <section><h4>Dados ainda necessários</h4><p class="upgrade-evidence-intro">Para recomendar um upgrade, falta medir durante uma sessão de jogo:</p><ul id="upgradeMissingEvidenceList"><li>Uso de CPU, GPU e VRAM (total e por núcleo)</li><li>Qual GPU o jogo está usando</li><li>Frametime médio e P95, em mais de uma captura</li></ul></section>
+            <section id="upgradeRecommendationsSection" hidden><h4>Sugestões</h4><ul id="upgradeRecommendationsList"></ul></section>
+            </div>
+            <p class="upgrade-assessment-meta">Avaliado: <time id="upgradeAssessmentTime">—</time></p>
+          </section>
+
+        </section>
+
+        <section class="tab-panel" id="panel-game" role="tabpanel" aria-labelledby="tab-game" data-panel="game" tabindex="0" hidden>
+          <div class="section-heading">
+            <div><p class="eyebrow">SESSÃO DE JOGO</p><h2>Modo Jogo</h2><p>Gerencie exceções e visualize o ciclo de uma sessão.</p></div>
+          </div>
+          <div class="notice notice-warning" role="note"><span class="notice-icon" aria-hidden="true">!</span><p><strong>Revise os processos e exceções antes de iniciar.</strong></p></div>
+
+          <div class="game-grid">
+            <section class="card" aria-labelledby="detectionTitle">
+              <div class="card-heading"><div><p class="eyebrow">DETECÇÃO E SESSÃO</p><h3 id="detectionTitle">Jogos e Modo Jogo</h3></div><span class="state-pill" id="monitorState">DESATIVADA</span></div>
+              <p class="card-copy">O monitor observa os jogos cadastrados, mas não aplica ações automaticamente. Habilite-o e inicie a sessão manualmente para aplicar as opções ao jogo escolhido.</p>
+              <div class="switch-row"><span><strong>Habilitar monitoramento</strong><small>Observação sem ações automáticas</small></span><label class="switch"><span class="sr-only">Ativar monitoramento</span><input id="monitorToggle" type="checkbox"><span class="switch-track" aria-hidden="true"></span></label></div>
+              <label class="field-label" for="gameToLaunch">Executável em execução para a sessão</label>
+              <div class="inline-form"><select id="gameToLaunch" class="text-field" aria-label="Escolha um jogo cadastrado"></select><button id="simulateGameStart" class="button button-secondary" type="button">Iniciar sessão manual</button></div>
+              <div class="session-options">
+                <div>
+                  <label class="field-label" for="affinityProfile">Afinidade de CPU</label>
+                  <select id="affinityProfile" class="text-field">
+                    <option value="all">Todos os processadores lógicos (padrão)</option>
+                    <option value="physical">Um thread por núcleo físico</option>
+                    <option value="smt">Somente threads SMT / Hyper-Threading</option>
+                  </select>
+                  <small class="field-hint">A afinidade é limitada ao jogo. Perfis por núcleo exigem topologia Windows compatível; se não puder ser confirmada, nenhuma afinidade será alterada.</small>
+                </div>
+                <div><label class="field-label" for="gamePriority">Prioridade do jogo</label><select id="gamePriority" class="text-field"><option value="normal">Normal (padrão)</option><option value="above">Acima do normal</option><option value="high">Alta</option></select></div>
+              </div>
+              <p class="inline-status session-source" id="gameSessionSource" data-source="unavailable">Fonte da sessão: backend do Windows · aguardando conexão</p>
+
+              <p id="gameSessionMessage" class="inline-status" aria-live="polite">Nenhuma sessão iniciada.</p>
+              <button id="endGameSession" class="button button-danger full-width" type="button" disabled>Encerrar sessão e restaurar estados</button>
+              <div class="game-registration">
+                <div class="card-heading"><div><p class="eyebrow">EXECUTÁVEIS CADASTRADOS</p><h3 id="gamesTitle">Jogos para o monitor observar</h3></div></div>
+              <form id="gameForm" class="inline-form">
+                <label class="sr-only" for="gameInput">Executável do jogo</label><input id="gameInput" class="text-field" type="text" placeholder="ex.: jogo.exe" autocomplete="off">
+                <button class="button button-secondary" type="submit">Adicionar jogo</button>
+              </form>
+              <p class="field-hint">Cadastre jogos manualmente ou use “Cadastrar jogo” no inventário real abaixo. O cadastro não inicia uma sessão nem altera o processo.</p>
+              <form id="gameImportForm" class="stacked-form">
+                <label class="field-label" for="gameImportInput">Importar vários executáveis</label>
+                <textarea id="gameImportInput" class="text-field" rows="3" placeholder="um.exe&#10;dois.exe&#10;ou separados por vírgula ou ponto e vírgula" aria-describedby="gameImportHint"></textarea>
+                <small id="gameImportHint" class="field-hint">Até 10.000 nomes por lista. A importação substitui a lista atual; entradas repetidas são removidas.</small>
+                <button class="button button-secondary" type="submit">Importar lista</button>
+              </form>
+              <ul id="gameList" class="editable-list" aria-label="Jogos cadastrados"></ul>
+              </div>
+            </section>
+
+            <section class="card whitelist-card" aria-labelledby="whitelistTitle">
+              <div class="card-heading"><div><p class="eyebrow">EXCEÇÕES PROTEGIDAS</p><h3 id="whitelistTitle">Whitelist de processos</h3></div><span class="count-pill" id="whitelistCount">0 protegidos</span></div>
+              <p class="card-copy">Lista de exceções configurada. O Modo Jogo altera somente o processo do jogo e não modifica aplicativos secundários.</p>
+              <form id="whitelistForm" class="inline-form">
+                <label class="sr-only" for="whitelistInput">Nome do aplicativo</label><input id="whitelistInput" class="text-field" type="text" placeholder="ex.: discord.exe" autocomplete="off">
+                <button class="button button-secondary" type="submit">Proteger</button>
+              </form>
+              <ul id="whitelistList" class="editable-list" aria-label="Aplicativos protegidos"></ul>
+            </section>
+
+            <section class="card process-card" aria-labelledby="processTitle">
+              <div class="card-heading">
+                <div><p class="eyebrow">INVENTÁRIO DO WINDOWS</p><h3 id="processTitle">Todos os processos em execução</h3></div>
+                <button class="button button-secondary" id="refreshProcessInventory" type="button">Atualizar lista</button>
+              </div>
+              <p id="processInventoryStatus" class="field-hint">Consultando os processos reais do Windows…</p>
+              <div class="table-wrap"><table class="process-table"><thead><tr><th>Aplicativo</th><th>PID</th><th>CPU</th><th>Memória</th><th>Prioridade</th><th>Estado</th><th>Ação</th></tr></thead><tbody id="processTableBody"></tbody></table></div>
+            </section>
+          </div>
+        </section>
+        <section class="tab-panel" id="panel-extra-adjustments" role="tabpanel" aria-labelledby="tab-extra-adjustments" data-panel="extra-adjustments" tabindex="0" hidden>
+          <div class="section-heading">
+            <div><p class="eyebrow">Em desenvolvimento</p><h2>Ajustes extras</h2><p>Recursos opcionais que exigem driver de terceiros e administrador. Não fazem parte do K-OPT padrão.</p></div>
+          </div>
+          <div class="diagnostics-grid" hidden>
+            <section class="card telemetry-card" aria-labelledby="telemetryTitle">
+              <div class="card-heading"><div><p class="eyebrow">ATUALIZAÇÃO · 1 S</p><h3 id="telemetryTitle">Telemetria &amp; frametime</h3></div><span id="telemetryState" class="live-indicator" data-state="unavailable"><span></span> SEM DADOS</span></div>
+              <div class="live-metrics">
+                <div><span>Uso CPU</span><strong data-metric="cpu">Indisponível</strong><small data-metric-reason="cpu">Aguardando conexão com o backend</small></div>
+                <div><span>Uso GPU</span><strong data-metric="gpu">Indisponível</strong><small data-metric-reason="gpu">Aguardando conexão com o backend</small></div>
+                <div><span>Memória GPU</span><strong data-metric="vram">Indisponível</strong><small data-metric-reason="vram">Aguardando conexão com o backend</small></div>
+                <div><span>Frametime médio</span><strong data-metric="frametime">Indisponível</strong><small data-metric-reason="frametime">Aguardando conexão com o backend</small></div>
+                <div><span>Temperatura CPU</span><strong data-metric="cpuTemp">Indisponível</strong><small data-metric-reason="cpuTemp">Aguardando conexão com o backend</small></div>
+                <div><span>Temperatura GPU</span><strong data-metric="gpuTemp">Indisponível</strong><small data-metric-reason="gpuTemp">Aguardando conexão com o backend</small></div>
+                <div><span>Thermal throttling</span><strong data-metric="throttling">Indisponível</strong><small data-metric-reason="throttling">Aguardando conexão com o backend</small></div>
+              </div>
+              <figure id="frametimeFigure" class="chart-figure" hidden>
+                <svg id="frametimeChart" class="frametime-chart" viewBox="0 0 600 140" role="img" aria-labelledby="chartTitle chartDesc">
+                  <title id="chartTitle">Gráfico de frametime</title>
+                  <desc id="chartDesc">Amostras reais de frametime do processo do jogo, quando houver uma fonte compatível.</desc>
+                  <path class="chart-gridline" d="M0 35H600 M0 70H600 M0 105H600"></path>
+                  <polyline id="frametimeLine" class="chart-line" points=""></polyline>
+                </svg>
+                <figcaption id="frametimeCaption">Frametime · ms por quadro</figcaption>
+              </figure>
+            </section>
+            <section class="stutter-summary" aria-labelledby="stutterSummaryTitle">
+              <header class="stutter-summary-heading">
+                <div><p class="eyebrow">RESUMO DE FRAME PACING</p><h4 id="stutterSummaryTitle">Amostra observada</h4></div>
+                <span id="stutterState" class="confidence-label">Não avaliado</span>
+              </header>
+              <div id="gameModeDiagnosticContext" class="game-mode-diagnostic-context">
+                <strong>Nenhuma sessão manual ativa</strong>
+                <span>O cadastro e a detecção não iniciam ações nem capturas por conta própria.</span>
+              </div>
+              <div class="stutter-metrics">
+                <div><span>Quadros na amostra</span><strong id="stutterCount">—</strong></div>
+                <div><span>Frametime P95</span><strong id="stutterP95">—</strong></div>
+                <div><span>Limiar estatístico</span><strong id="stutterThreshold">—</strong></div>
+              </div>
+              <p id="stutterRootsSummary" class="stutter-roots">Nenhuma amostra real disponível.</p>
+              <p class="stutter-caveat">O limiar sinaliza variação; não identifica sua causa nem confirma gargalo.</p>
+            </section>
+          </div>
+        </section>
+        <section class="tab-panel" id="panel-restore" role="tabpanel" aria-labelledby="tab-restore" data-panel="restore" tabindex="0" hidden>
+          <div class="section-heading">
+            <div><p class="eyebrow">ORIENTAÇÃO INFORMATIVA</p><h2>Ponto de Restauração</h2><p>Instruções para criar um ponto manualmente; esta versão não aplica ajustes de sistema.</p></div>
+            <span class="risk-pill risk-advanced">RECOMENDADO</span>
+          </div>
+          <div class="notice notice-warning restore-main-warning" role="alert">
+            <span class="notice-icon" aria-hidden="true">!</span>
+            <p><strong>O K-OPT não cria nem verifica pontos de restauração.</strong> Um ponto pode ajudar a reverter alterações de sistema no Windows, mas não substitui backup de arquivos pessoais.</p>
+          </div>
+          <section class="card restore-card" aria-labelledby="restoreStepsTitle">
+            <div class="card-heading"><div><p class="eyebrow">INSTRUÇÕES DO WINDOWS</p><h3 id="restoreStepsTitle" tabindex="-1">Como criar um ponto manualmente</h3></div></div>
+            <button class="button button-secondary" id="openRestoreProtection" type="button">Abrir Proteção do Sistema no Windows</button>
+            <ol class="restore-steps">
+              <li><span>1</span><p>Abra o menu Iniciar e pesquise por <strong>Criar um ponto de restauração</strong>.</p></li>
+              <li><span>2</span><p>Na aba <strong>Proteção do Sistema</strong>, selecione a unidade do Windows e confira se a proteção está ativada.</p></li>
+              <li><span>3</span><p>Clique em <strong>Criar...</strong>, escolha uma descrição que ajude a identificar o estado atual e aguarde a confirmação do Windows.</p></li>
+            </ol>
+            <div class="notice notice-info restore-info" role="note">
+              <span class="notice-icon" aria-hidden="true">i</span>
+              <p>Se a Proteção do Sistema estiver desativada, configure-a nas opções do Windows antes de criar o ponto. Pode ser necessário ter permissões de administrador e espaço em disco disponível.</p>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <div class="footer-label"><span class="brand-mark small" aria-hidden="true">K</span><span>K-OPT · OTIMIZAÇÃO DE SISTEMA · © 2026. Todos os direitos reservados.</span></div>
+        <a class="footer-support" href="https://buymeacoffee.com/miguelcost3" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☕</span> Buy me a coffee</a>
+        <div class="status-operandi" role="status" aria-live="polite" aria-atomic="true"><span class="status-dot" aria-hidden="true"></span><span id="statusText">Pronto.</span></div>
+      </footer>
+    </div>
+
+    <dialog id="advancedConfirm" class="confirm-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmDescription">
+      <form method="dialog">
+        <p class="eyebrow">CONFIRMAÇÃO DE RISCO</p>
+        <h2 id="confirmTitle">Aplicar alteração do Windows?</h2>
+        <p id="confirmDescription">Leia a ação e os efeitos. O backend só fará a alteração depois de persistir e verificar o estado original para reversão.</p>
+        <ul id="advancedChangeList" class="confirm-list"></ul>
+        <label class="restore-ack"><input id="tweakRiskConfirmed" type="checkbox"><span><span>Entendo esta operação, confirmo que quero aplicá-la e sei que o backup será persistido e verificado antes da mutação.</span><br><span>O K-OPT não cria nem verifica pontos de restauração.</span></span></label>
+        <div class="dialog-actions">
+          <button class="button button-secondary" value="cancel">Voltar</button>
+          <button class="button button-danger" id="confirmAdvanced" value="confirm">Confirmar</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="eulaConsentDialog" class="confirm-dialog eula-dialog" aria-labelledby="eulaTitle" aria-describedby="eulaIntro">
+      <section>
+        <div class="language-toolbar eula-language-toolbar">
+          <label class="sr-only" for="eulaLanguage">Idioma</label>
+          <select id="eulaLanguage" class="language-select" data-language-select aria-label="Idioma"></select>
+        </div>
+        <p class="eyebrow">TERMOS DE USO · VERSÃO 1.1</p>
+        <h2 id="eulaTitle">Termo de licença de uso final</h2>
+        <p id="eulaIntro">Leia o termo antes de continuar. A recusa encerra o aplicativo sem iniciar seus recursos.</p>
+        <details class="eula-full-text">
+          <summary>Ler o termo completo</summary>
+          <div class="eula-clauses">
+            <h3>1. Concessão de licença (freeware proprietário)</h3>
+            <p>O K-OPT é disponibilizado gratuitamente para uso pessoal ou comercial, conforme esta licença. O software é proprietário e protegido pelas leis de direitos autorais e propriedade intelectual. A concessão não transfere ao usuário a propriedade do código-fonte, arquitetura ou marca.</p>
+            <h3>2. Restrições de uso e propriedade intelectual</h3>
+            <p>É estritamente proibido ao usuário:</p>
+            <ol>
+              <li>Tentar descompilar, realizar engenharia reversa, desmontar ou extrair o código-fonte do backend (.NET/C#) ou componentes compilados do K-OPT, exceto na medida permitida por uma licença de terceiro aplicável ou por lei;</li>
+              <li>Modificar, adaptar, traduzir ou criar obras derivadas com base no software;</li>
+              <li>Redistribuir, vender, alugar, arrendar, sublicenciar ou disponibilizar cópias do software a terceiros sem autorização prévia e expressa do titular. É permitido baixar o K-OPT pelos canais de distribuição autorizados pelo titular.</li>
+            </ol>
+            <h3>3. Isenção de garantia ("as-is")</h3>
+            <p>O K-OPT é fornecido "no estado em que se encontra" ("as-is"), sem garantias de qualquer natureza, expressas ou implícitas, incluindo, mas não se limitando a, garantias de comerciabilidade, adequação a um propósito específico ou ausência de erros. O desenvolvedor não garante que as funções contidas no software atenderão totalmente às necessidades do usuário ou que a operação será ininterrupta.</p>
+            <h3>4. Limitação de responsabilidade</h3>
+            <p>Em nenhuma hipótese o desenvolvedor será responsável por quaisquer danos diretos, indiretos, incidentais, especiais, punitivos ou consequenciais (incluindo, sem limitação, perda de dados, perda de lucros, interrupção de negócios, falhas de hardware ou instabilidade no sistema operacional) decorrentes do uso ou da incapacidade de usar este software, mesmo que advertido da possibilidade de tais danos.</p>
+            <h3>5. Operação de segurança e ambiente</h3>
+            <p>O K-OPT executa rotinas de gerenciamento de processos e configurações no escopo do usuário (Ring 3) e/ou com elevação de privilégios explicitamente autorizada. O usuário reconhece que a aplicação de ajustes em sistemas operacionais e componentes de hardware é de sua inteira responsabilidade.</p>
+            <h3>6. Aceitação dos termos</h3>
+            <p>Ao instalar, executar ou utilizar o K-OPT, você declara ter lido, compreendido e concordado integralmente com este termo e com a licença proprietária incluída com o aplicativo. Caso não concorde, selecione "Recusar e sair"; os recursos do aplicativo não serão iniciados.</p>
+            <p>© 2026 K-OPT. Todos os direitos reservados.</p>
+          </div>
+        </details>
+        <p id="eulaConsentStatus" class="eula-status" role="status" aria-live="polite"></p>
+        <div class="dialog-actions eula-actions">
+          <button class="button button-secondary" id="retryEulaStatus" type="button" hidden>Tentar novamente</button>
+          <button class="button button-secondary" id="declineEula" type="button">Recusar e sair</button>
+          <button class="button button-primary" id="acceptEula" type="button" disabled>Aceitar e continuar</button>
+        </div>
+      </section>
+    </dialog>
+    <div id="liveAnnouncement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

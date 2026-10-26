@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="$(var.ProductDisplayName)"
+           Manufacturer="Miguel Pereira da Costa"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="$(var.InstallerUpgradeCode)"
+           Language="1046"
+           Scope="perUserOrMachine">
+    <MajorUpgrade DowngradeErrorMessage="Uma versão mais recente do $(var.ProductDisplayName) já está instalada." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.ProjectDir)\LICENSE.rtf" />
+    <WixVariable Id="WixUISupportPerUser" Value="1" />
+    <WixVariable Id="WixUISupportPerMachine" Value="1" />
+    <Property Id="APPLICATIONFOLDERNAME" Value="$(var.InstallerFolderName)" />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="APPLICATIONFOLDER" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="APPLICATIONFOLDER" Name="$(var.InstallerFolderName)" />
+    </StandardDirectory>
+
+    <CustomAction Id="SetDefaultPerUserFolder"
+                  Property="WixPerUserFolder"
+                  Value="[LocalAppDataFolder]Apps\[APPLICATIONFOLDERNAME]"
+                  Execute="immediate" />
+    <CustomAction Id="SetDefaultPerMachineFolder"
+                  Property="WixPerMachineFolder"
+                  Value="[ProgramFiles64Folder][APPLICATIONFOLDERNAME]"
+                  Execute="immediate" />
+    <CustomAction Id="SetPerUserFolder"
+                  Property="APPLICATIONFOLDER"
+                  Value="[WixPerUserFolder]"
+                  Execute="immediate" />
+    <CustomAction Id="SetPerMachineFolder"
+                  Property="APPLICATIONFOLDER"
+                  Value="[WixPerMachineFolder]"
+                  Execute="immediate" />
+
+    <InstallUISequence>
+      <Custom Action="SetDefaultPerUserFolder" Before="CostFinalize" />
+      <Custom Action="SetDefaultPerMachineFolder" After="SetDefaultPerUserFolder" />
+      <Custom Action="SetPerUserFolder"
+              After="SetDefaultPerMachineFolder"
+              Condition='ACTION="INSTALL" AND APPLICATIONFOLDER="" AND (ALLUSERS="" OR (ALLUSERS="2" AND MSIINSTALLPERUSER="1"))' />
+      <Custom Action="SetPerMachineFolder"
+              After="SetPerUserFolder"
+              Condition='ACTION="INSTALL" AND APPLICATIONFOLDER="" AND (ALLUSERS="1" OR (ALLUSERS="2" AND MSIINSTALLPERUSER&lt;&gt;"1"))' />
+    </InstallUISequence>
+    <InstallExecuteSequence>
+      <Custom Action="SetDefaultPerUserFolder" Before="CostFinalize" />
+      <Custom Action="SetDefaultPerMachineFolder" After="SetDefaultPerUserFolder" />
+      <Custom Action="SetPerUserFolder"
+              After="SetDefaultPerMachineFolder"
+              Condition='ACTION="INSTALL" AND APPLICATIONFOLDER="" AND (ALLUSERS="" OR (ALLUSERS="2" AND MSIINSTALLPERUSER="1"))' />
+      <Custom Action="SetPerMachineFolder"
+              After="SetPerUserFolder"
+              Condition='ACTION="INSTALL" AND APPLICATIONFOLDER="" AND (ALLUSERS="1" OR (ALLUSERS="2" AND MSIINSTALLPERUSER&lt;&gt;"1"))' />
+    </InstallExecuteSequence>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="KOptStartMenuFolder" Name="$(var.InstallerFolderName)">
+        <Component Id="StartMenuShortcutUser"
+                   Guid="5bae49cd-ea9a-4ba5-a84d-45e2be1d5d0e"
+                   Condition='ALLUSERS=""'>
+          <Shortcut Id="StartMenuShortcutUser"
+                    Name="$(var.InstallerFolderName)"
+                    Target="[APPLICATIONFOLDER]KOpt.Desktop.exe"
+                    WorkingDirectory="APPLICATIONFOLDER" />
+          <RemoveFolder Id="RemoveKOptUserStartMenuFolder" On="uninstall" />
+          <RegistryValue Root="HKCU"
+                         Key="Software\K-OPT\1.x"
+                         Name="StartMenuShortcutUser"
+                         Type="integer"
+                         Value="1"
+                         KeyPath="yes" />
+        </Component>
+        <Component Id="StartMenuShortcutMachine"
+                   Guid="2fe05172-413f-4927-87a9-adda565eeca8"
+                   Condition='ALLUSERS="1"'>
+          <Shortcut Id="StartMenuShortcutMachine"
+                    Name="$(var.InstallerFolderName)"
+                    Target="[APPLICATIONFOLDER]KOpt.Desktop.exe"
+                    WorkingDirectory="APPLICATIONFOLDER" />
+          <RemoveFolder Id="RemoveKOptMachineStartMenuFolder" On="uninstall" />
+          <RegistryValue Root="HKCU"
+                         Key="Software\K-OPT\1.x"
+                         Name="StartMenuShortcutMachine"
+                         Type="integer"
+                         Value="1"
+                         KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcutUser"
+                 Guid="25b0664c-5546-4e38-aa7b-076501d6d769"
+                 Condition='ALLUSERS=""'>
+        <Shortcut Id="DesktopShortcutUser"
+                  Name="$(var.InstallerFolderName)"
+                  Target="[APPLICATIONFOLDER]KOpt.Desktop.exe"
+                  WorkingDirectory="APPLICATIONFOLDER" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\K-OPT\1.x"
+                       Name="DesktopShortcutUser"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+      <Component Id="DesktopShortcutMachine"
+                 Guid="d089b8c3-c947-4f81-827f-823a1460dfac"
+                 Condition='ALLUSERS="1"'>
+        <Shortcut Id="DesktopShortcutMachine"
+                  Name="$(var.InstallerFolderName)"
+                  Target="[APPLICATIONFOLDER]KOpt.Desktop.exe"
+                  WorkingDirectory="APPLICATIONFOLDER" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\K-OPT\1.x"
+                       Name="DesktopShortcutMachine"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="MainApplication" Title="K-OPT" Level="1">
+      <ComponentGroupRef Id="ApplicationFiles" />
+      <ComponentRef Id="StartMenuShortcutUser" />
+      <ComponentRef Id="StartMenuShortcutMachine" />
+      <ComponentRef Id="DesktopShortcutUser" />
+      <ComponentRef Id="DesktopShortcutMachine" />
+    </Feature>
+
+    <UI>
+      <DialogRef Id="InstallScopeDlg" />
+      <Property Id="WixAppFolder" Value="WixPerUserFolder" />
+
+      <Publish Dialog="WelcomeDlg"
+               Control="Next"
+               Event="NewDialog"
+               Value="InstallScopeDlg"
+               Order="2"
+               Condition="NOT Installed" />
+      <Publish Dialog="InstallScopeDlg"
+               Control="Back"
+               Event="NewDialog"
+               Value="WelcomeDlg" />
+      <Publish Dialog="InstallScopeDlg"
+               Control="Next"
+               Property="ALLUSERS"
+               Value="{}"
+               Order="1"
+               Condition='WixAppFolder = "WixPerUserFolder"' />
+      <Publish Dialog="InstallScopeDlg"
+               Control="Next"
+               Property="ALLUSERS"
+               Value="1"
+               Order="2"
+               Condition='WixAppFolder = "WixPerMachineFolder"' />
+      <Publish Dialog="InstallScopeDlg"
+               Control="Next"
+               Property="APPLICATIONFOLDER"
+               Value="[WixPerUserFolder]"
+               Order="3"
+               Condition='WixAppFolder = "WixPerUserFolder"' />
+      <Publish Dialog="InstallScopeDlg"
+               Control="Next"
+               Property="APPLICATIONFOLDER"
+               Value="[WixPerMachineFolder]"
+               Order="4"
+               Condition='WixAppFolder = "WixPerMachineFolder"' />
+      <Publish Dialog="InstallScopeDlg"
+               Control="Next"
+               Event="NewDialog"
+               Value="LicenseAgreementDlg"
+               Order="5"
+               Condition="1" />
+    </UI>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="ApplicationFiles"
+                    Directory="APPLICATIONFOLDER"
+                    Source="$(var.PublishDir)">
+      <Files Include="**" />
+    </ComponentGroup>
+  </Fragment>
+</Wix>

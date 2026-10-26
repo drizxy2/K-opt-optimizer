@@ -1,0 +1,38 @@
+'use strict';
+const statusElement = document.getElementById('statusText');
+const statusContainer = document.querySelector('.status-operandi');
+const announcement = document.getElementById('liveAnnouncement');
+const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
+const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+const tweakCheckboxes = Array.from(document.querySelectorAll('.tweak-checkbox'));
+const applyTweaksButton = document.getElementById('applyTweaks');
+const advancedDialog = document.getElementById('advancedConfirm');
+const advancedChangeList = document.getElementById('advancedChangeList');
+const tweakRiskConfirmed = document.getElementById('tweakRiskConfirmed');
+const monitorToggle = document.getElementById('monitorToggle');
+const gameToLaunch = document.getElementById('gameToLaunch');
+const gameSessionSource = document.getElementById('gameSessionSource');
+const processTableBody = document.getElementById('processTableBody');
+const hardwareDataSource = document.getElementById('hardwareDataSource');
+const detectedCpuModel = document.getElementById('detectedCpuModel');
+const detectedCpuDetails = document.getElementById('detectedCpuDetails');
+const detectedL3Cache = document.getElementById('detectedL3Cache');
+const detectedMemoryTotal = document.getElementById('detectedMemoryTotal');
+const detectedMemoryType = document.getElementById('detectedMemoryType');
+const detectedGpuModel = document.getElementById('detectedGpuModel');
+const detectedGpuMemory = document.getElementById('detectedGpuMemory');
+const detectedGpuSessionStatus = document.getElementById('detectedGpuSessionStatus');
+// A sessão/processos reais são gerenciados pelo backend; dados sem fonte permanecem indisponíveis.
+const backendDetectionMode = window.koptApi?.enabled === true;
+const upgradeAssessmentStatus = document.getElementById('upgradeAssessmentStatus');
+const upgradeAssessmentSummary = document.getElementById('upgradeAssessmentSummary');
+const upgradeRecommendationsSection = document.getElementById('upgradeRecommendationsSection');
+const upgradeRecommendationsList = document.getElementById('upgradeRecommendationsList');
+const upgradeAssessmentTime = document.getElementById('upgradeAssessmentTime');
+const refreshUpgradeAssessmentButton = document.getElementById('refreshUpgradeAssessment');
+
+let preferences;
+let processInventory = [];
+let processInventoryStatus = 'not_loaded';
+let activeGame = null;
+let backendGameSessionActive = false;

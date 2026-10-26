@@ -1,0 +1,14 @@
+@baseUrl = http://127.0.0.1:8787/api/v1
+
+### Estado real e disponibilidade dos tweaks
+GET {{baseUrl}}/tweaks
+
+### Exemplo de operação administrativa bloqueada com segurança até helper e suporte serem verificados
+POST {{baseUrl}}/tweaks/hags
+Content-Type: application/json
+
+{
+  "enabled": true,
+  "informedConfirmation": true,
+  "rollbackBackupAcknowledged": true
+}
