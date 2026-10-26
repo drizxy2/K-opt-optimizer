@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>KOpt.Desktop</RootNamespace>
+    <ApplicationIcon>Assets\KOpt.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="KOpt.Desktop.Tests" />
+    <Resource Include="Assets\KOpt.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
+    <ProjectReference
+      Include="..\..\backend\KOpt.Api\KOpt.Api.csproj"
+      ReferenceOutputAssembly="false"
+      Condition="'$(SelfContained)' != 'true'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\index.html" Link="web\index.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\script.js" Link="web\script.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\style.css" Link="web\style.css" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\js\**\*" Link="web\js\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="CopyKOptApiRuntime" AfterTargets="Build">
+    <ItemGroup>
+      <KOptApiRuntimeFile Include="..\..\backend\KOpt.Api\bin\$(Configuration)\net10.0\**\*" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutDir)backend" />
+    <Copy
+      SourceFiles="@(KOptApiRuntimeFile)"
+      DestinationFiles="@(KOptApiRuntimeFile->'$(OutDir)backend\%(RecursiveDir)%(Filename)%(Extension)')"
+      SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

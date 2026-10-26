@@ -1,0 +1,22 @@
+<Project Sdk="WixToolset.Sdk/7.0.0">
+  <PropertyGroup>
+    <OutputType>Package</OutputType>
+    <OutputName>KOpt-Setup-x64</OutputName>
+    <Platform>x64</Platform>
+    <AcceptEula>wix7</AcceptEula>
+    <ProductVersion Condition="'$(ProductVersion)' == ''">1.0.7</ProductVersion>
+    <ProductDisplayName>K-OPT 1.x</ProductDisplayName>
+    <InstallerUpgradeCode>06f76114-fed2-4de2-8dae-fa277dad164c</InstallerUpgradeCode>
+    <InstallerFolderName>K-OPT 1.x</InstallerFolderName>
+    <OutputName>KOpt-Setup-x64</OutputName>
+    <ProductDisplayName Condition="'$(TestInstaller)' == 'true'">K-OPT Test</ProductDisplayName>
+    <InstallerUpgradeCode Condition="'$(TestInstaller)' == 'true'">9f9b56ea-9f8d-45d5-a0d5-ea0ff91c2f4d</InstallerUpgradeCode>
+    <InstallerFolderName Condition="'$(TestInstaller)' == 'true'">K-OPT Test</InstallerFolderName>
+    <OutputName Condition="'$(TestInstaller)' == 'true'">KOpt-Test-Setup-x64</OutputName>
+    <DefineConstants>PublishDir=$(PublishDir);ProductVersion=$(ProductVersion);ProductDisplayName=$(ProductDisplayName);InstallerUpgradeCode=$(InstallerUpgradeCode);InstallerFolderName=$(InstallerFolderName)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="7.0.0" />
+  </ItemGroup>
+</Project>

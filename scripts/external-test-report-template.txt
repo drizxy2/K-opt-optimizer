@@ -1,0 +1,51 @@
+K-OPT — RELATORIO DE TESTE EXTERNO
+
+Preencha o que souber. Nao inclua nome completo, email, numero de serie,
+caminhos pessoais ou outros dados privados.
+
+DATA DO TESTE:
+VERSAO DO WINDOWS (ex.: Windows 11 24H2):
+ARQUITETURA (x64 / outra):
+O APLICATIVO ABRIU? (sim / nao):
+O APLICATIVO FICOU RESPONSIVO? (sim / nao):
+
+HARDWARE
+Processador mostrado:
+Memoria RAM mostrada:
+Placa de video mostrada:
+VRAM mostrada:
+Os valores correspondem ao computador? (sim / nao / parcialmente / nao sei):
+Divergencias ou campos ausentes:
+
+MODO JOGO
+O inventario de processos listados correspondia ao Windows? (sim / nao):
+Os PIDs observados estavam corretos? (sim / nao / nao conferi):
+A CPU apareceu depois de aguardar alguns segundos? (sim / nao):
+A lista de jogos estava vazia ou preservou os cadastros existentes?:
+A whitelist estava vazia ou preservou a lista existente?:
+Foi possivel selecionar um processo para cadastro sem iniciar sessao? (sim / nao / nao testado):
+Alguma sessao ou acao de processo iniciou sem solicitacao? (sim / nao):
+
+OUTRAS VERIFICACOES
+Metricas sem fonte real apareceram como indisponiveis? (sim / nao / nao sei):
+Estado do frametime (no_active_session / warming_up / disponivel / unavailable / nao conferido):
+Fonte de frametime (rtss_shared_memory_v2 / windows_etw_presentmon / none / nao conferido):
+Frametime e P95 estavam indisponiveis sem amostras reais? (sim / nao / nao sei):
+Inventario de processos do Modo Jogo exibiu nome, PID, CPU e memoria reais? (sim / nao / parcialmente):
+Grafico de frametime ficou oculto sem amostras e apareceu com amostras reais? (sim / nao / nao testado):
+Estado HAGS exibido apos atualizar (ativado / desativado / padrao / nao identificado):
+O estado HAGS correspondeu ao das Configuracoes do Windows? (sim / nao / nao sei):
+Ajustes extras apareceu como "Em desenvolvimento" sem controles ativos? (sim / nao):
+Algum dado demonstrativo foi apresentado como real? (sim / nao / nao sei):
+O atalho de Protecao do Sistema abriu a configuracao? (sim / nao / nao testado):
+Se "Alto desempenho" ja estava ativo, o K-OPT informou que nao precisou alterar? (sim / nao / nao testado):
+Algum erro, travamento ou aviso?:
+Passos para reproduzir (se houver):
+
+ARQUIVOS ANEXADOS (opcional; revise dados pessoais antes de anexar):
+Capturas de tela:
+Log diagnostico:
+
+CONSENTIMENTO
+Confirmo que revisei os anexos e autorizo o envio privado das informacoes
+marcadas acima a pessoa que forneceu o pacote. (sim / nao)
