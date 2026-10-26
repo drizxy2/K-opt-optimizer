@@ -1,0 +1,36 @@
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+**/appsettings.*.json
+**/secrets.json
+*.pfx
+*.p12
+*.key
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/
+**/logs/
+
+# Dependencies and generated build output
+node_modules/
+**/bin/
+**/obj/
+artifacts/
+publish/
+dist/
+**/dist/
+releases/
+
+# Local IDE state
+.vs/
+*.user
+*.suo
+
+# Local agent customization
+.github/copilot-instructions.md
+.github/skills/
