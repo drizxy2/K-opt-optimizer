@@ -1,101 +1,119 @@
 # K-OPT — Kernel & System Optimizer
 
 ![Plataforma](https://img.shields.io/badge/Plataforma-Windows%20x64-blue?style=for-the-badge&logo=windows)
-![Tecnologia](https://img.shields.io/badge/.NET-8.0%20%7C%20WPF%20%2B%20WebView2-purple?style=for-the-badge&logo=dotnet)
+![Tecnologia](https://img.shields.io/badge/.NET-10%20%7C%20WPF%20%2B%20WebView2-purple?style=for-the-badge&logo=dotnet)
 ![Arquitetura](https://img.shields.io/badge/Modo-Ring%203%20(User%20Mode)-success?style=for-the-badge)
-![Testes](https://img.shields.io/badge/Testes-114%20Aprovados-brightgreen?style=for-the-badge)
-![Licença](https://img.shields.io/badge/Licen%C3%A7a-Freeware%20Propriet%C3%A1rio-red?style=for-the-badge)
+![Testes](https://img.shields.io/badge/Testes-automatizados-brightgreen?style=for-the-badge)
+![Licença](https://img.shields.io/badge/Licen%C3%A7a-Propriet%C3%A1ria-red?style=for-the-badge)
 
 <p align="center">
-  <img src="kopt.jpg" alt="Interface Moderna do K-OPT" width="850">
+  <img src="kopt.jpg" alt="Interface do K-OPT" width="850">
 </p>
 
-> **K-OPT** é um otimizador de sistema e jogos focado em estabilidade, segurança e telemetria de alta fidelidade. Projetado estritamente em **Ring 3 (Modo Usuário)**, ele gerencia afinidade de CPU e prioridades de processos em tempo real sem injeção de DLLs, sem risco de banimento por Anti-Cheat e com restauração garantida do estado original do Windows.
+> **K-OPT** é um aplicativo Windows para monitoramento e configuração explícita de alguns recursos relacionados a jogos. O projeto combina uma interface HTML/CSS/JavaScript, um host desktop WPF com WebView2 e uma API local em C#/.NET. As operações de processos são limitadas e executadas em modo usuário (Ring 3); o aplicativo não instala um driver Ring 0.
 
 ---
 
-### 📌 Ajustes e Marcos do Projeto
+### 📌 Recursos e estado atual
 
-O projeto segue um ciclo rigoroso de Engenharia de Software. Abaixo está o estado atual das entregas:
+- [x] API local ASP.NET Core, acessível pelo próprio computador.
+- [x] Host desktop WPF com WebView2, que inicia e encerra o backend junto com o aplicativo.
+- [x] Consentimento do termo de uso antes de liberar os recursos da API.
+- [x] Leitura de hardware e telemetria com indicação explícita de dados indisponíveis.
+- [x] Leitura de frametime por RTSS Shared Memory V2 e, quando disponível, ETW/PresentMon.
+- [x] Inventário de processos e monitoramento de jogos cadastrados.
+- [x] Sessão de jogo iniciada explicitamente, com opções de afinidade e prioridade para o processo do jogo.
+- [x] Alguns ajustes permitidos, com confirmação, registro do estado original e tentativa de restauração.
+- [x] Avaliação de upgrades que não recomenda peças enquanto faltarem evidências suficientes.
+- [ ] Instalador final, assinatura digital e processo completo de instalação, atualização e desinstalação.
 
-- [x] Backend local em C# (.NET Minimal API) operando em Ring 3 com fail-closed.
-- [x] Trava de segurança de EULA com verificação estrita de versão (v1.0) e timestamp UTC.
-- [x] Host Desktop em WPF encapsulando interface moderna via Microsoft WebView2.
-- [x] Canal de IPC seguro com validação estrita de origem (`Scheme + Host + Port`) e schema JSON.
-- [x] Gerenciamento automático do ciclo de vida: o host inicia e encerra o backend graciosamente.
-- [x] Monitor de jogos com snapshot real de processos do Windows e restauração automática (RF04 / RF07).
-- [x] Telemetria de frametime segura com fallback hierárquico: **RTSS Shared Memory ➔ ETW ➔ Indisponível**.
-- [x] Otimização de HAGS com helper administrativo isolado e reversibilidade completa.
-- [x] Bateria de 114 testes automatizados aprovados e validação de scripts (`node --check`).
-- [ ] Implementação do **K-OPT Mobile Companion** (painel de telemetria secundário via Wi-Fi).
-- [ ] Mapeamento dinâmico de perfis avançados por categoria de jogo.
+Os recursos dependem do Windows, das permissões disponíveis e das fontes de dados instaladas. Uma leitura ausente ou incompatível é apresentada como indisponível; não deve ser interpretada como zero.
 
 ---
 
 ## 💻 Pré-requisitos
 
-Antes de instalar ou compilar o K-OPT, verifique os requisitos de ambiente:
+* **Sistema operacional:** Windows x64.
+* **.NET SDK:** versão 10.0.401 ou uma versão compatível com o arquivo `global.json`.
+* **WebView2 Runtime Evergreen:** necessário para abrir a interface desktop.
+* **RTSS (RivaTuner Statistics Server) [Opcional]:** pode fornecer amostras de frametime. Se não houver fonte compatível, o aplicativo informa a indisponibilidade.
+* **Node.js [para testes do frontend]:** necessário para executar os testes JavaScript.
 
-* **Sistema Operacional:** Windows 10 (versão 1903+) ou Windows 11 — **Exclusivamente 64-bit (x64)**.
-* **WebView2 Runtime:** Necessário para renderização da interface (já vem instalado por padrão na maioria dos sistemas Windows modernos).
-* **RTSS (RivaTuner Statistics Server) [Opcional]:** Recomendado para leitura de *frametime* e telemetria gráfica em tempo real sem exigir privilégios de Administrador.
-* **Para Desenvolvedores:** [.NET 8.0 SDK](https://dotnet.microsoft.com/) ou superior instalado na máquina.
+O pacote portátil publicado inclui o runtime .NET, mas ainda requer o WebView2 Runtime Evergreen. Não é um instalador e o executável não é assinado digitalmente.
 
 ---
 
-## 🚀 Instalando o K-OPT
+## 🚀 Executando e compilando
 
-### Instalação Rápida (Recomendada para Usuários)
-1. Baixe o instalador mais recente na aba [Releases](../../releases) (`KOpt-Setup-v1.0.exe`).
-2. Execute o instalador. A instalação é feita no escopo do usuário em `%LOCALAPPDATA%\Programs\KOpt\`.
-   * **Sem UAC/Admin:** O instalador não exige privilégios de Administrador para ser concluído (em total conformidade com a política de Menor Privilégio - RN06).
-3. O atalho será criado automaticamente no Menu Iniciar e na Área de Trabalho.
+### Executar o aplicativo desktop
 
-### Compilação a partir do Código-Fonte (Desenvolvimento)
-Clone o repositório e execute a compilação em modo Release:
+Na raiz do repositório, execute:
 
-# Restaurar dependências e compilar a solução
-dotnet restore
-dotnet build -c Release
+```powershell
+dotnet run --project .\desktop\KOpt.Desktop\KOpt.Desktop.csproj
+```
 
-# Executar a suíte de testes automatizados
-dotnet test
+O host inicia o backend local em uma porta loopback disponível e carrega a interface no WebView2.
 
-# Publicar o Host Desktop completo com dependências nativas
-dotnet publish KOpt.Desktop/KOpt.Desktop.csproj -c Release -r win-x64 --self-contained false
+### Compilar e testar
+
+```powershell
+dotnet restore .\backend\KOpt.sln
+dotnet build .\backend\KOpt.sln
+dotnet test .\backend\KOpt.sln
+npm test
+```
+
+### Gerar o pacote portátil Windows x64
+
+```powershell
+.\scripts\publish-win-x64.cmd
+```
+
+O script gera a publicação e o pacote ZIP em `dist`. A publicação portátil não substitui um instalador.
 
 ---
 
 ## ☕ Usando o K-OPT
 
-1. **Primeira Inicialização (Consentimento EULA):**
-   * Ao abrir pela primeira vez, leia o Termo de Licença e Isenção de Responsabilidade (EULA v1.0).
-   * O clique em *"Aceitar e Continuar"* libera o acesso à API e grava o consentimento em `%LOCALAPPDATA%\KOpt\eula-consent.json`.
-2. **Monitoramento e Otimização de Jogos:**
-   * Acesse a aba **Modo Jogo**.
-   * Localize o seu jogo na lista de processos ativos e clique para cadastrá-lo ou iniciar a sessão.
-   * O K-OPT aplicará o perfil de afinidade de núcleos e prioridade configurado, salvando o estado original para reversão imediata ao fechar o jogo.
-3. **Telemetria e Diagnóstico:**
-   * Na aba **Hardware & Diagnóstico**, acompanhe o uso real de CPU, memória e estabilidade de taxa de quadros (*frame pacing*).
-   * Se o RTSS não estiver aberto, o sistema indicará explicitamente o status da fonte em vez de apresentar dados simulados.
+1. **Aceite do termo de uso**
+   * Na primeira execução, leia e aceite o termo para liberar os recursos conectados à API.
+   * O backend registra a versão e o horário do aceite no perfil Windows em que está sendo executado.
+   * Se a API estiver desativada, a simulação da interface não habilita operações reais nem registra um aceite persistente.
+2. **Jogos e Modo Jogo**
+   * Cadastre o nome do executável do jogo e habilite o monitoramento, se desejar.
+   * A detecção observa os processos cadastrados. Para aplicar afinidade ou prioridade, é necessário iniciar uma sessão explicitamente pela interface.
+   * As ações ficam limitadas ao processo do jogo. O K-OPT não suspende nem encerra processos secundários.
+3. **Ajustes do Windows**
+   * Cada ajuste disponível exige confirmação e utiliza um fluxo específico com registro do estado anterior.
+   * HAGS pode solicitar a confirmação do Windows (UAC) e pode exigir reinicialização. A alteração do valor não comprova que o driver ativou o recurso.
+   * Ajustes indisponíveis permanecem bloqueados; não tente contornar esses bloqueios.
+4. **Hardware e telemetria**
+   * A CPU e o frametime podem ser apresentados quando suas fontes estão disponíveis.
+   * Frametime usa RTSS Shared Memory V2 e pode recorrer a eventos ETW/PresentMon.
+   * GPU, sensores, cache L3 por processo e outras métricas podem permanecer indisponíveis neste ambiente.
+5. **Avaliação de upgrades**
+   * A avaliação mostra evidências e dados ausentes. Ela não recomenda a compra de peças quando as medidas não sustentam uma conclusão.
 
 ---
 
-## 📫 Contribuindo e Reportando Problemas
+## ⚠️ Limitações importantes
 
-O K-OPT é desenvolvido com foco em estabilidade e segurança. Para reportar falhas ou propor melhorias:
-
-1. Acesse a aba de [Issues](../../issues) deste repositório.
-2. Utilize o template de **Bug Report** detalhando a versão do Windows, especificações de CPU/GPU e logs sanitizados gerados pela aplicação.
-3. Sugestões de melhorias de arquitetura ou novos testes automatizados podem ser discutidas diretamente na aba [Discussions](../../discussions).
-
-> *Nota:* Modificações diretas ou forks para redistribuição não autorizada são restritos conforme os termos de licença do software.
+- O K-OPT não garante compatibilidade com todos os jogos ou sistemas anti-cheat. Se um jogo bloquear a leitura ou as ações de processos, o recurso pode falhar; não há promessa de ausência de interferência ou de banimento.
+- A restauração de afinidade, prioridade ou ajustes do Windows é persistida e verificada quando possível, mas não é uma garantia absoluta em caso de falha do sistema, energia, armazenamento, permissões ou encerramento forçado.
+- Não há driver Ring 0, leitura de PMU por processo, nem suspensão ou encerramento de processos secundários.
+- O aplicativo não promete ganhos fixos de FPS, redução de ping ou melhoria de frametime.
+- Administrador é solicitado apenas para operações que requerem elevação, como certos fluxos de configuração do Windows.
 
 ---
 
-## 📝 Licença e Direitos Autorais
+## 📫 Problemas e suporte
 
-Este projeto é um software proprietário distribuído como **Freeware**. 
-Todos os direitos reservados. O uso é livre para fins pessoais, sendo proibida a engenharia reversa, redistribuição comercial ou comercialização de versões derivadas.
+O repositório é privado e o código é proprietário. Solicite acesso ao titular antes de colaborar. Ao relatar um problema, informe a versão do Windows e os passos para reproduzi-lo. Revise e remova dados pessoais dos logs antes de compartilhá-los; eles podem conter nomes de processos, PIDs, caminhos locais e detalhes de exceções.
 
-Para o texto legal completo, consulte o arquivo [LICENSE.md](LICENSE.md) ou a tela de EULA integrada no aplicativo.
+---
+
+## 📝 Licença e direitos autorais
+
+O K-OPT é software proprietário. Consulte o arquivo [LICENSE](LICENSE) para os termos aplicáveis. A licença do K-OPT não substitui as licenças dos componentes de terceiros incluídos ou utilizados pelo projeto.
+
