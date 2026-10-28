@@ -1,6 +1,6 @@
 {
   "name": "k-opt",
-  "private": true,
+  "private": false,
   "scripts": {
     "build:release-assets": "node scripts/build-release-assets.mjs",
     "test": "node --test \"tests/*.test.js\""
