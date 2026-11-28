@@ -8,6 +8,55 @@ namespace KOpt.Api.Tests;
 public sealed class ExperimentalTweakRecoveryServiceTests
 {
     [Fact]
+    public async Task CorruptRunStateIsTreatedAsInterruptedAndDoesNotAbortStartup()
+    {
+        var path = GetTemporaryPath();
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, "{not-valid-json");
+
+            var store = new JsonFileExperimentalTweakRunStateStore(path);
+            var manager = new RecordingTweakManager();
+            var service = new ExperimentalTweakRecoveryService(
+                manager,
+                store,
+                NullLogger<ExperimentalTweakRecoveryService>.Instance);
+
+            await service.StartAsync(CancellationToken.None);
+
+            Assert.Equal(1, manager.RecoveryCount);
+            Assert.True(store.WasPreviousRunInterrupted());
+            Assert.Contains(
+                Directory.GetFiles(Path.GetDirectoryName(path)!),
+                file => Path.GetFileName(file).Contains(".corrupt-", StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(path);
+        }
+    }
+
+    [Fact]
+    public void EmptyRunStateIsTreatedAsInterrupted()
+    {
+        var path = GetTemporaryPath();
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, string.Empty);
+
+            var store = new JsonFileExperimentalTweakRunStateStore(path);
+
+            Assert.True(store.WasPreviousRunInterrupted());
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(path);
+        }
+    }
+
+    [Fact]
     public async Task CleanShutdownDoesNotRestorePersistentExperimentalTweaksOnNextRun()
     {
         var path = GetTemporaryPath();
@@ -74,6 +123,44 @@ public sealed class ExperimentalTweakRecoveryServiceTests
             await Assert.ThrowsAsync<InvalidOperationException>(() => service.StartAsync(CancellationToken.None));
 
             Assert.True(store.WasPreviousRunInterrupted());
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(path);
+        }
+    }
+
+    [Fact]
+    public async Task CorruptRunStateIsRetriedAfterFailedRecoveryOnNextStartup()
+    {
+        var path = GetTemporaryPath();
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, "{not-valid-json");
+
+            var failedManager = new RecordingTweakManager
+            {
+                RecoveryFailure = new InvalidOperationException("Recovery failed.")
+            };
+            var firstService = new ExperimentalTweakRecoveryService(
+                failedManager,
+                new JsonFileExperimentalTweakRunStateStore(path),
+                NullLogger<ExperimentalTweakRecoveryService>.Instance);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => firstService.StartAsync(CancellationToken.None));
+
+            var retryManager = new RecordingTweakManager();
+            var retryService = new ExperimentalTweakRecoveryService(
+                retryManager,
+                new JsonFileExperimentalTweakRunStateStore(path),
+                NullLogger<ExperimentalTweakRecoveryService>.Instance);
+
+            await retryService.StartAsync(CancellationToken.None);
+
+            Assert.Equal(1, failedManager.RecoveryCount);
+            Assert.Equal(1, retryManager.RecoveryCount);
         }
         finally
         {

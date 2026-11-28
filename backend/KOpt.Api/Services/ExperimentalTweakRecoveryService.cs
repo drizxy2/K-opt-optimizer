@@ -24,9 +24,43 @@ public sealed class JsonFileExperimentalTweakRunStateStore(string? path = null) 
             if (!File.Exists(_path))
                 return false;
 
-            var state = System.Text.Json.JsonSerializer.Deserialize<RunState>(File.ReadAllText(_path))
-                ?? throw new InvalidDataException("O estado de execução dos ajustes experimentais está vazio ou inválido.");
-            return !state.CleanShutdown;
+            try
+            {
+                var state = System.Text.Json.JsonSerializer.Deserialize<RunState>(File.ReadAllText(_path))
+                    ?? throw new InvalidDataException("O estado de execução dos ajustes experimentais está vazio ou inválido.");
+                return !state.CleanShutdown;
+            }
+            catch (Exception ex) when (ex is System.Text.Json.JsonException or InvalidDataException)
+            {
+                TryQuarantineCorruptState();
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
+            {
+                return true;
+            }
+        }
+    }
+
+    private void TryQuarantineCorruptState()
+    {
+        try
+        {
+            if (!File.Exists(_path))
+                return;
+
+            var directory = Path.GetDirectoryName(_path) ?? string.Empty;
+            var name = Path.GetFileNameWithoutExtension(_path);
+            var extension = Path.GetExtension(_path);
+            var timestamp = DateTimeOffset.UtcNow.ToString(
+                "yyyyMMdd-HHmmss-fff",
+                System.Globalization.CultureInfo.InvariantCulture);
+            var quarantinePath = Path.Combine(directory, $"{name}.corrupt-{timestamp}{extension}");
+            File.Copy(_path, quarantinePath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
+                                   NotSupportedException or ArgumentException)
+        {
         }
     }
 

@@ -9,7 +9,8 @@ public sealed record ProcessSnapshotEntry(
     string Name,
     long WorkingSetBytes,
     string PriorityClass,
-    double? CpuUsagePercent = null
+    double? CpuUsagePercent = null,
+    DateTimeOffset? StartTimeUtc = null
 );
 
 public sealed record ProcessSnapshot(
@@ -83,10 +84,11 @@ public sealed class WindowsProcessSnapshotProvider : IProcessSnapshotProvider
                 presentPids.Add(process.Id);
                 var capturedAt = DateTimeOffset.UtcNow;
                 double? cpuUsagePercent = null;
+                DateTime? startTimeUtc = null;
                 try
                 {
+                    startTimeUtc = process.StartTime.ToUniversalTime();
                     var cpuTime = process.TotalProcessorTime;
-                    var startTimeUtc = process.StartTime.ToUniversalTime();
                     lock (_cpuSampleLock)
                     {
                         if (_previousCpuSamples.TryGetValue(process.Id, out var previous) &&
@@ -103,7 +105,13 @@ public sealed class WindowsProcessSnapshotProvider : IProcessSnapshotProvider
                             }
                         }
 
-                        _previousCpuSamples[process.Id] = new ProcessCpuSample(cpuTime, startTimeUtc, capturedAt);
+                        if (startTimeUtc.HasValue)
+                        {
+                            _previousCpuSamples[process.Id] = new ProcessCpuSample(
+                                cpuTime,
+                                startTimeUtc.Value,
+                                capturedAt);
+                        }
                     }
                 }
                 catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException)
@@ -119,7 +127,10 @@ public sealed class WindowsProcessSnapshotProvider : IProcessSnapshotProvider
                     Name: process.ProcessName,
                     WorkingSetBytes: process.WorkingSet64,
                     PriorityClass: MapPriorityClass(process),
-                    CpuUsagePercent: cpuUsagePercent));
+                    CpuUsagePercent: cpuUsagePercent,
+                    StartTimeUtc: startTimeUtc is null
+                        ? null
+                        : new DateTimeOffset(startTimeUtc.Value)));
             }
             catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException)
             {

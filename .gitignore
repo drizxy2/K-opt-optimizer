@@ -34,3 +34,5 @@ releases/
 # Local agent customization
 .github/copilot-instructions.md
 .github/skills/
+.tmp.driveupload/
+.clinerules/
