@@ -56,7 +56,7 @@ public sealed class JsonFileExperimentalTweakRunStateStore(string? path = null) 
                 "yyyyMMdd-HHmmss-fff",
                 System.Globalization.CultureInfo.InvariantCulture);
             var quarantinePath = Path.Combine(directory, $"{name}.corrupt-{timestamp}{extension}");
-            File.Move(_path, quarantinePath);
+            File.Copy(_path, quarantinePath);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
                                    NotSupportedException or ArgumentException)

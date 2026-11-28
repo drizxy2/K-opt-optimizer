@@ -369,6 +369,12 @@ public sealed class GameSessionMonitor : IGameSessionMonitor, IHostedService, ID
             return;
         }
 
+        if (!games.Contains(session.Executable, StringComparer.OrdinalIgnoreCase))
+        {
+            EndSessionLocked(GameSessionEndReasons.GameUnregistered, observedAt);
+            return;
+        }
+
         if (_sessionStartTimeUtc.HasValue && !matchingProcess.StartTimeUtc.HasValue)
         {
             RecordFailureLocked(
@@ -381,12 +387,6 @@ public sealed class GameSessionMonitor : IGameSessionMonitor, IHostedService, ID
         if (!_sessionStartTimeUtc.HasValue && matchingProcess.StartTimeUtc.HasValue)
         {
             _sessionStartTimeUtc = matchingProcess.StartTimeUtc;
-        }
-
-        if (!games.Contains(session.Executable, StringComparer.OrdinalIgnoreCase))
-        {
-            EndSessionLocked(GameSessionEndReasons.GameUnregistered, observedAt);
-            return;
         }
 
         _session = session with { LastSeenAt = observedAt };

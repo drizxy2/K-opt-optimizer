@@ -130,6 +130,44 @@ public sealed class ExperimentalTweakRecoveryServiceTests
         }
     }
 
+    [Fact]
+    public async Task CorruptRunStateIsRetriedAfterFailedRecoveryOnNextStartup()
+    {
+        var path = GetTemporaryPath();
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, "{not-valid-json");
+
+            var failedManager = new RecordingTweakManager
+            {
+                RecoveryFailure = new InvalidOperationException("Recovery failed.")
+            };
+            var firstService = new ExperimentalTweakRecoveryService(
+                failedManager,
+                new JsonFileExperimentalTweakRunStateStore(path),
+                NullLogger<ExperimentalTweakRecoveryService>.Instance);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => firstService.StartAsync(CancellationToken.None));
+
+            var retryManager = new RecordingTweakManager();
+            var retryService = new ExperimentalTweakRecoveryService(
+                retryManager,
+                new JsonFileExperimentalTweakRunStateStore(path),
+                NullLogger<ExperimentalTweakRecoveryService>.Instance);
+
+            await retryService.StartAsync(CancellationToken.None);
+
+            Assert.Equal(1, failedManager.RecoveryCount);
+            Assert.Equal(1, retryManager.RecoveryCount);
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(path);
+        }
+    }
+
     private static string GetTemporaryPath() =>
         Path.Combine(Path.GetTempPath(), "KOptTests", Guid.NewGuid().ToString("N"), "experimental-run-state.json");
 

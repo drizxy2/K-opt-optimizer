@@ -228,7 +228,28 @@ public class GameSessionMonitorTests
         store.SetGames("cs2.exe");
         monitor.PollOnce();
 
-        Assert.Equal(GameSessionEndReasons.GameUnregistered, monitor.GetState().LastSession!.EndReason);
+        var lastSession = monitor.GetState().LastSession;
+        Assert.NotNull(lastSession);
+        Assert.Equal(GameSessionEndReasons.GameUnregistered, lastSession.EndReason);
+    }
+
+    [Fact]
+    public void RemovingGameFromListWhenIdentityIsUnavailable_EndsSessionAsUnregistered()
+    {
+        var store = new InMemoryPreferencesStore(games: "valorant.exe", monitorEnabled: true);
+        var provider = new FakeProcessSnapshotProvider();
+        var startTime = new DateTimeOffset(2026, 11, 22, 10, 0, 0, TimeSpan.Zero);
+        provider.Enqueue(Entry(100, "valorant", startTime));
+        provider.Enqueue(Entry(100, "valorant"));
+        using var monitor = CreateMonitor(provider, store);
+
+        monitor.StartSession(new StartGameSessionRequest("valorant.exe", "all", "normal"));
+        store.SetGames("cs2.exe");
+        monitor.PollOnce();
+
+        var lastSession = monitor.GetState().LastSession;
+        Assert.NotNull(lastSession);
+        Assert.Equal(GameSessionEndReasons.GameUnregistered, lastSession.EndReason);
     }
 
     [Fact]
