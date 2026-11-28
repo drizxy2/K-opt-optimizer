@@ -178,6 +178,44 @@ public class GameSessionMonitorTests
     }
 
     [Fact]
+    public void PidReuseWithDifferentStartTimeEndsTheOriginalSession()
+    {
+        var store = new InMemoryPreferencesStore(games: "valorant.exe", monitorEnabled: true);
+        var provider = new FakeProcessSnapshotProvider();
+        var originalStart = new DateTimeOffset(2026, 11, 22, 10, 0, 0, TimeSpan.Zero);
+        var reusedStart = originalStart.AddMinutes(30);
+        provider.Enqueue(Entry(100, "valorant", originalStart));
+        provider.Enqueue(Entry(100, "valorant", reusedStart));
+        using var monitor = CreateMonitor(provider, store);
+
+        monitor.StartSession(new StartGameSessionRequest("valorant.exe", "all", "normal"));
+        monitor.PollOnce();
+
+        Assert.Equal(GameSessionStatuses.Idle, monitor.GetState().Status);
+        Assert.Equal(GameSessionEndReasons.ProcessExited, monitor.GetState().LastSession!.EndReason);
+    }
+
+    [Fact]
+    public void MissingIdentityStartTimeMarksVisibilityLossWithoutEndingSession()
+    {
+        var store = new InMemoryPreferencesStore(games: "valorant.exe", monitorEnabled: true);
+        var provider = new FakeProcessSnapshotProvider();
+        var originalStart = new DateTimeOffset(2026, 11, 22, 10, 0, 0, TimeSpan.Zero);
+        provider.Enqueue(Entry(100, "valorant", originalStart));
+        provider.Enqueue(Entry(100, "valorant"));
+        using var monitor = CreateMonitor(provider, store);
+
+        monitor.StartSession(new StartGameSessionRequest("valorant.exe", "all", "normal"));
+        monitor.PollOnce();
+
+        var state = monitor.GetState();
+        Assert.Equal(GameSessionStatuses.Active, state.Status);
+        Assert.False(state.ProcessStateKnown);
+        Assert.Equal("process_identity_unavailable", state.LastError!.Reason);
+        Assert.Null(state.LastSession);
+    }
+
+    [Fact]
     public void RemovingGameFromListDuringSession_EndsSessionAsUnregistered()
     {
         var store = new InMemoryPreferencesStore(games: "valorant.exe", monitorEnabled: true);
@@ -378,8 +416,16 @@ public class GameSessionMonitorTests
         IPreferencesStore store) =>
         new(NullLogger<GameSessionMonitor>.Instance, provider, new PreferencesService(store), new StubProcessActionManager(), FastOptions);
 
-    private static ProcessSnapshotEntry Entry(int pid, string name) =>
-        new(pid, name, WorkingSetBytes: 4096, PriorityClass: "Normal");
+    private static ProcessSnapshotEntry Entry(
+        int pid,
+        string name,
+        DateTimeOffset? startTimeUtc = null) =>
+        new(
+            pid,
+            name,
+            WorkingSetBytes: 4096,
+            PriorityClass: "Normal",
+            StartTimeUtc: startTimeUtc);
 
     private sealed class InMemoryPreferencesStore : IPreferencesStore
     {

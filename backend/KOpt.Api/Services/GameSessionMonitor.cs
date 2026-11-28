@@ -36,6 +36,7 @@ public sealed class GameSessionMonitor : IGameSessionMonitor, IHostedService, ID
     private DateTimeOffset _observedAt = DateTimeOffset.UtcNow;
 
     private GameProcessInfo? _session;
+    private DateTimeOffset? _sessionStartTimeUtc;
     private bool _sessionHadVisibilityLoss;
     private GameSessionSummary? _lastSession;
     private IReadOnlyList<string> _additionalMatches = Array.Empty<string>();
@@ -321,6 +322,10 @@ public sealed class GameSessionMonitor : IGameSessionMonitor, IHostedService, ID
             FirstObservedAt: observedAt,
             LastSeenAt: observedAt,
             StartTimeReliable: !isManual && _completedFirstCycle);
+        _sessionStartTimeUtc = snapshot.Processes
+            .Where(process => process.Pid == pid)
+            .Select(process => process.StartTimeUtc)
+            .FirstOrDefault();
 
         _sessionHadVisibilityLoss = false;
 
@@ -347,12 +352,35 @@ public sealed class GameSessionMonitor : IGameSessionMonitor, IHostedService, ID
     private void ApplySessionContinuationLocked(ProcessSnapshot snapshot, HashSet<string> games, DateTimeOffset observedAt)
     {
         var session = _session!;
-        var stillRunning = snapshot.Processes.Any(process => process.Pid == session.Pid);
-
-        if (!stillRunning)
+        var matchingProcess = snapshot.Processes.FirstOrDefault(process =>
+            process.Pid == session.Pid &&
+            string.Equals(NormalizeExeName(process.Name), session.Executable, StringComparison.OrdinalIgnoreCase));
+        if (matchingProcess is null)
         {
             EndSessionLocked(GameSessionEndReasons.ProcessExited, observedAt);
             return;
+        }
+
+        if (_sessionStartTimeUtc.HasValue &&
+            matchingProcess.StartTimeUtc.HasValue &&
+            matchingProcess.StartTimeUtc != _sessionStartTimeUtc)
+        {
+            EndSessionLocked(GameSessionEndReasons.ProcessExited, observedAt);
+            return;
+        }
+
+        if (_sessionStartTimeUtc.HasValue && !matchingProcess.StartTimeUtc.HasValue)
+        {
+            RecordFailureLocked(
+                observedAt,
+                "process_identity_unavailable",
+                "Não foi possível confirmar a identidade do processo do jogo nesta amostra.");
+            return;
+        }
+
+        if (!_sessionStartTimeUtc.HasValue && matchingProcess.StartTimeUtc.HasValue)
+        {
+            _sessionStartTimeUtc = matchingProcess.StartTimeUtc;
         }
 
         if (!games.Contains(session.Executable, StringComparer.OrdinalIgnoreCase))
@@ -418,6 +446,7 @@ public sealed class GameSessionMonitor : IGameSessionMonitor, IHostedService, ID
             restorations.Count);
 
         _session = null;
+        _sessionStartTimeUtc = null;
         _sessionHadVisibilityLoss = false;
         _additionalMatches = Array.Empty<string>();
         _detailedActions = Array.Empty<ProcessActionDetail>();

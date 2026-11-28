@@ -8,6 +8,55 @@ namespace KOpt.Api.Tests;
 public sealed class ExperimentalTweakRecoveryServiceTests
 {
     [Fact]
+    public async Task CorruptRunStateIsTreatedAsInterruptedAndDoesNotAbortStartup()
+    {
+        var path = GetTemporaryPath();
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, "{not-valid-json");
+
+            var store = new JsonFileExperimentalTweakRunStateStore(path);
+            var manager = new RecordingTweakManager();
+            var service = new ExperimentalTweakRecoveryService(
+                manager,
+                store,
+                NullLogger<ExperimentalTweakRecoveryService>.Instance);
+
+            await service.StartAsync(CancellationToken.None);
+
+            Assert.Equal(1, manager.RecoveryCount);
+            Assert.True(store.WasPreviousRunInterrupted());
+            Assert.Contains(
+                Directory.GetFiles(Path.GetDirectoryName(path)!),
+                file => Path.GetFileName(file).Contains(".corrupt-", StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(path);
+        }
+    }
+
+    [Fact]
+    public void EmptyRunStateIsTreatedAsInterrupted()
+    {
+        var path = GetTemporaryPath();
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, string.Empty);
+
+            var store = new JsonFileExperimentalTweakRunStateStore(path);
+
+            Assert.True(store.WasPreviousRunInterrupted());
+        }
+        finally
+        {
+            DeleteTemporaryDirectory(path);
+        }
+    }
+
+    [Fact]
     public async Task CleanShutdownDoesNotRestorePersistentExperimentalTweaksOnNextRun()
     {
         var path = GetTemporaryPath();
